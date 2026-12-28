@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kedai Mei Mei - Risol</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#ffffff; --header1:#ff6b9d; --header2:#ff2e7e; --utama:#ff2e7e; --utama2:#ff6b9d; }
+  body{font-family:'Poppins',sans-serif;background:var(--bg);margin:0;color:#333;padding-bottom:90px;position:relative}
+
+  /* === BACKGROUND BAWAH PUTIH - SINGKRON === */
+  #bgMedia{position:fixed;inset:0;z-index:-1;overflow:hidden;display:none;background:var(--bg);width:100%;height:100%;height:100dvh}
+  #bgMedia.show{display:block}
+  #bgMedia img,#bgMedia video{width:100%;height:100%;height:100dvh;object-fit:contain;object-position:center center;display:block;min-width:100%;min-height:100%}
+  #bgOverlay{position:fixed;inset:0;z-index:-1;background:rgba(255,255,255,0.75);display:none;width:100%;height:100%;height:100dvh}
+  #bgOverlay.show{display:block}
+  @media (max-width:768px){ #bgMedia,#bgOverlay{height:100dvh;min-height:100dvh} #bgMedia img,#bgMedia video{object-fit:contain;object-position:center center} .produk{padding:20px 12px} }
+  @media (min-width:769px){ #bgMedia,#bgOverlay{height:100vh;min-height:100vh} #bgMedia img,#bgMedia video{object-fit:contain;object-position:center center} }
+
+  /* === HEADER ATAS PINK TEBAL + BISA FOTO/VIDEO/GIF === */
+  header{background:linear-gradient(135deg,var(--header1),var(--header2));color:white;padding:0;width:100%;aspect-ratio:1920/400;text-align:center;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden}
+  #bgTop{position:absolute;inset:0;z-index:0;display:none;overflow:hidden}
+  #bgTop.show{display:block}
+  #bgTop img,#bgTop video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
+  #bgTopOverlay{position:absolute;inset:0;z-index:1;display:none;background:rgba(255,46,126,0.25)}
+  #bgTopOverlay.show{display:block}
+  #btnMenuAdmin{position:relative;z-index:2;display:none;position:absolute;top:12px;right:12px;width:40px !important;height:40px;padding:0 !important;background:rgba(0,0,0,0.25) !important;color:white !important;font-size:26px;border-radius:50%;z-index:10}
+  body.admin #btnMenuAdmin{display:block}
+  #badgePesanan{display:none;position:absolute;top:5px;right:5px;background:#ff2e2e;color:white;font-size:11px;font-weight:700;padding:2px 6px;border-radius:50%}
+  body.admin #badgePesanan{display:block}
+  .produk{display:flex;gap:20px;flex-wrap:wrap;padding:25px 20px;justify-content:center;background:transparent}
+  .card{background:white;padding:18px;width:240px;border-radius:18px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.08);border:1px solid #ffe0ec;position:relative}
+  .card img,.card video{width:100%;height:180px;object-fit:cover;border-radius:12px;background:#ffe0ec}
+  .card h3{font-family:'Playfair Display',serif;font-size:24px;margin:14px 0 5px}
+  .harga{font-family:'Playfair Display',serif;color:var(--utama);font-weight:700;font-size:26px;margin:5px 0}
+  .stok{color:var(--utama2);font-weight:600;font-size:15px}
+  .habis{color:red;font-weight:600;font-size:15px}
+  button{background:#25D366;color:white;border:none;padding:11px;width:100%;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;font-family:'Poppins',sans-serif}
+  button:disabled{background:gray}
+  .btn-keranjang{background:var(--utama);margin-top:10px}
+  .btn-admin{display:none;gap:8px;margin-top:8px}
+  body.admin .btn-admin{display:flex}
+  .btn-tambah{background:var(--utama2)}
+  .btn-kurang{background:var(--utama)}
+  .btn-harga{background:#ffa502 !important;margin-top:8px;display:none}
+  body.admin .btn-harga{display:block}
+  .btn-edit-produk{background:#7b61ff !important;margin-top:8px;display:none}
+  body.admin .btn-edit-produk{display:block}
+  .btn-hapus-produk{background:#ff2e2e !important;margin-top:8px;display:none}
+  body.admin .btn-hapus-produk{display:block}
+  #status{text-align:center;font-size:13px;color:#888;padding:0 15px}
+  #menuAdminPopup{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:flex-start;justify-content:flex-end;z-index:1000;padding:60px 15px 0 0}
+  #menuAdminPopup.show{display:flex}
+  .menu-admin-box{background:white;border-radius:15px;width:270px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+  .menu-admin-box .menu-head{background:var(--utama);color:white;padding:14px;font-weight:700;text-align:center}
+  .menu-admin-box button{background:white !important;color:#333 !important;text-align:left;padding:14px !important;border-bottom:1px solid #f0f0f0;border-radius:0;font-size:15px}
+  .menu-admin-box button:hover{background:#fff0f5 !important}
+  .menu-admin-box button.danger{color:#ff2e2e !important}
+  .menu-admin-box button.locked{opacity:0.7}
+  #pesananPopup{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:1001}
+  #pesananPopup.show{display:flex}
+  .pesanan-card{background:#fff8f2;border:2px solid var(--utama2);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+  .pesanan-card h4{margin:0 0 4px;font-size:15px}
+  .pesanan-card small{color:#888}
+  .pesanan-card ul{margin:8px 0;padding-left:18px;font-size:13px}
+  .btn-terkirim{background:#25D366;margin-top:6px}
+  .btn-chat{background:#25D366 !important;margin-top:6px;opacity:0.9}
+  .btn-batal{background:#aaa !important;margin-top:6px}
+  #tambahProdukPopup,#editProdukPopup,#pengaturanPopup,#ownerPopup{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:1001}
+  #tambahProdukPopup.show,#editProdukPopup.show,#pengaturanPopup.show,#ownerPopup.show{display:flex}
+  #tambahProdukPopup input,#editProdukPopup input,#pengaturanPopup input,#ownerPopup input{width:100%;padding:12px;font-size:15px;border:2px solid #ff6b9d;border-radius:8px;margin:6px 0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+  #tambahProdukPopup label,#editProdukPopup label,#pengaturanPopup label{font-size:13px;color:#666;text-align:left;display:block;margin-top:4px}
+  .warna-row{display:flex;gap:8px;align-items:center;margin:6px 0}
+  .warna-row input[type=color]{width:55px !important;height:40px;padding:2px !important;cursor:pointer;flex-shrink:0}
+  .warna-row span{font-size:13px;color:#333}
+  .warna-row button{width:auto !important;padding:8px 12px !important;font-size:12px;background:#eee !important;color:#333 !important}
+  .pilihan-bg{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+  .pilihan-bg button{padding:10px !important;font-size:13px;background:#eee !important;color:#333 !important}
+  .pilihan-bg button.aktif{background:var(--utama) !important;color:white !important}
+  .upload-box{border:2px dashed #ff6b9d;border-radius:10px;padding:12px;text-align:center;margin:6px 0;background:#fff0f5}
+  .upload-box input{display:none}
+  .upload-box .btn-upload{background:var(--utama2) !important;display:inline-block !important;width:auto !important;padding:10px 18px !important}
+  #previewBaru,#previewEditFoto{width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;background:#ffe0ec;display:none}
+  #previewBaruVideo,#previewEditVideo{width:100%;height:140px;border-radius:10px;margin-top:8px;background:#000;display:none}
+  #previewBg,#previewTopBg{width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:6px;background:#ffe0ec}
+  #previewBgVideo,#previewTopBgVideo{width:100%;height:140px;border-radius:10px;margin-top:6px;background:#000;display:none}
+  .badge-video{position:absolute;top:26px;left:26px;background:rgba(0,0,0,0.6);color:white;font-size:12px;padding:4px 8px;border-radius:20px}
+  #btnCart{position:fixed;bottom:20px;right:20px;width:auto;background:#222;padding:14px 20px;border-radius:50px;box-shadow:0 5px 20px rgba(0,0,0,0.3);z-index:998}
+  #btnCart span{background:var(--utama);padding:2px 8px;border-radius:50%;margin-left:5px;font-weight:700}
+  #popup,#cartPopup{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:999}
+  #popup.show,#cartPopup.show{display:flex}
+  .popup-box{background:white;padding:22px;border-radius:15px;width:90%;max-width:380px;text-align:center;max-height:85vh;overflow-y:auto}
+  .popup-box h3{font-family:'Playfair Display',serif;font-size:22px;margin:0 0 10px}
+  .popup-box input{width:100%;padding:12px;font-size:15px;border:2px solid #ff6b9d;border-radius:8px;margin:6px 0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+  .popup-box button{margin-top:5px}
+  #popupMsg{color:red;font-size:14px;min-height:18px}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:10px 0;text-align:left}
+  .cart-qty{display:flex;gap:6px;align-items:center}
+  .cart-qty button{width:28px;padding:4px;background:var(--utama2)}
+  .cart-qty .hapus{background:#aaa !important}
+  .empty-state{text-align:center;color:#888;width:100%;padding:40px 20px}
+  .empty-state h3{font-family:'Playfair Display',serif;color:var(--utama);font-size:22px;margin:0 0 8px}
+
+  /* === DESAIN BARU === */
+  body{background:#24041a !important;color:#fff;padding-bottom:110px}
+  .judul-menu{font-family:'Playfair Display',serif;text-align:center;font-size:30px;margin:34px 16px 6px;color:#fff;text-shadow:0 0 18px rgba(255,60,150,.7)}
+  .judul-menu::after{content:"";display:block;width:64px;height:3px;border-radius:3px;background:#ff3c96;margin:10px auto 0}
+  .produk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,260px));justify-content:center;align-items:start;gap:26px;max-width:1180px;margin:0 auto;padding:26px 24px}
+  .card{width:auto;box-sizing:border-box;padding:12px;border-radius:22px;background:linear-gradient(160deg,#4a1037,#31071f);border:1px solid rgba(255,122,182,.25);box-shadow:0 10px 30px rgba(0,0,0,.35);color:#fff;transition:transform .25s,box-shadow .25s}
+  .card:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(255,46,126,.28)}
+  .card img,.card video{display:block;height:auto;aspect-ratio:1/1;border-radius:16px;background:#4d1039}
+  .card h3{font-size:19px;margin:14px 0 2px;overflow-wrap:anywhere}
+  .harga{font-family:'Poppins',sans-serif;font-size:19px;color:#ff86bd;margin:0}
+  .stok,.habis{font-size:12px;margin:4px 0 0}
+  .stok{color:#e9b9d1}
+  .habis{color:#ff7070}
+  .card button{font-size:13px;border-radius:999px}
+  .btn-keranjang{margin-top:12px}
+  .empty-state{grid-column:1/-1;box-sizing:border-box}
+  #btnCart{background:linear-gradient(135deg,#ff6b9d,#ff2e7e);border:2px solid rgba(255,255,255,.6)}
+  #btnCart span{background:#fff;color:#ff2e7e}
+  @media (max-width:640px){
+    .judul-menu{font-size:22px;margin-top:18px}
+    .produk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 8px}
+    .card{padding:6px;border-radius:14px}
+    .card:hover{transform:none}
+    .card img,.card video{border-radius:10px}
+    .card h3{font-size:13px;line-height:1.3;margin:8px 0 2px}
+    .harga{font-size:14px}
+    .stok,.habis{font-size:10px}
+    .card button{font-size:10px;line-height:1.3;padding:7px 2px;border-radius:10px}
+    .btn-keranjang{margin-top:8px}
+    body.admin .card .btn-admin{flex-direction:column;gap:4px}
+    .badge-video{top:9px;left:9px;font-size:9px;padding:2px 5px}
+  }
+</style>
+</head>
+<body>
+<div id="bgMedia"></div>
+<div id="bgOverlay"></div>
+
+<header id="headerToko">
+  <div id="bgTop"></div>
+  <div id="bgTopOverlay"></div>
+  <button id="btnMenuAdmin" onclick="bukaMenuAdmin()">⋮<span id="badgePesanan">0</span></button>
+</header>
+
+<p id="status">Menghubungkan ke stok online...</p>
+<h2 class="judul-menu">Menu Kami</h2>
+<div class="produk" id="daftar"></div>
+<button id="btnCart" onclick="bukaCart()">🛒 Keranjang <span id="cartCount">0</span></button>
+
+<div id="menuAdminPopup" onclick="tutupMenuAdmin()">
+  <div class="menu-admin-box" onclick="event.stopPropagation()">
+    <div class="menu-head" id="menuHeadAdmin">Menu Admin</div>
+    <button onclick="bukaPesananPopup()">📦 Pesanan Masuk <b id="menuJmlPesanan"></b></button>
+    <button onclick="bukaRiwayatPopup()">✅ Riwayat Terkirim <b id="menuJmlTerkirim"></b></button>
+    <button onclick="bukaTambahProduk()">➕ Tambah Produk Baru</button>
+    <button class="locked" onclick="mintaAksesOwner()">🔒 ⚙️ Pengaturan Toko & Background <br><small style="color:#888;font-weight:400">Hanya Owner - Background Atas & Bawah</small></button>
+    <button class="danger" onclick="hapusSemuaProduk()">🗑️ Hapus Semua Produk</button>
+    <button onclick="keluarAdmin()">🚪 Keluar Mode Admin</button>
+    <button onclick="tutupMenuAdmin()" style="color:#888 !important;text-align:center !important">Tutup ✕</button>
+  </div>
+</div>
+
+<div id="ownerPopup">
+  <div class="popup-box">
+    <h3>🔒 Akses Owner</h3>
+    <p style="font-size:13px;color:#666;margin:0 0 8px">Pengaturan Toko & Background hanya bisa dibuka Owner.</p>
+    <input type="password" id="ownerInput" placeholder="Masukkan Password Owner...">
+    <p id="ownerMsg" style="color:red;font-size:13px;min-height:18px"></p>
+    <button onclick="cekPasswordOwner()" style="background:#ff2e7e">Buka Pengaturan Toko</button>
+    <button onclick="tutupOwnerPopup()" style="background:#aaa">Batal</button>
+  </div>
+</div>
+
+<div id="pengaturanPopup">
+  <div class="popup-box" style="text-align:left">
+    <h3 style="text-align:center">⚙️ Pengaturan Toko & Background <br><small style="font-size:12px;color:#25D366">👑 Mode Owner</small></h3>
+    <label>Nomor WhatsApp (628...)</label>
+    <input id="setWA" placeholder="6281234567890">
+    <label>PIN Admin (buat karyawan / admin)</label>
+    <input id="setPIN" placeholder="1234">
+    <label>Password Owner (buat buka Pengaturan Toko ini)</label>
+    <input id="setOwnerPass" placeholder="pikiganteng123">
+
+    <!-- ===== BACKGROUND ATAS - BARU BISA FOTO/VIDEO/GIF ===== -->
+    <h3 style="font-size:18px;margin-top:18px">⬆️ Background Atas (Pink Tebal) - Custom Foto / Video / GIF</h3>
+    <p style="font-size:12px;color:#888;margin:0">Ukuran pas: 1920 x 400 px. Biar singkron HP & Laptop.</p>
+    <label style="margin-top:10px">Pilih Mode Background Atas</label>
+    <div class="pilihan-bg">
+      <button type="button" id="btnTopWarna" onclick="pilihTopBg('warna')">🎨 Warna Saja</button>
+      <button type="button" id="btnTopFoto" onclick="pilihTopBg('foto')">📸 Foto / GIF</button>
+      <button type="button" id="btnTopVideo" onclick="pilihTopBg('video')">🎥 Video</button>
+    </div>
+    <div id="boxTopWarna">
+      <label>Warna Header Atas (kalau mode warna)</label>
+      <div class="warna-row"><input type="color" id="warnaHeader1" value="#ff6b9d"><span id="labelH1">#ff6b9d</span></div>
+      <label>Warna Header Bawah</label>
+      <div class="warna-row"><input type="color" id="warnaHeader2" value="#ff2e7e"><span id="labelH2">#ff2e7e</span></div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <button type="button" onclick="pakaiTema('pink')" style="background:#ff2e7e !important">Pink</button>
+        <button type="button" onclick="pakaiTema('ungu')" style="background:#7b61ff !important">Ungu</button>
+        <button type="button" onclick="pakaiTema('biru')" style="background:#2196F3 !important">Biru</button>
+        <button type="button" onclick="pakaiTema('hijau')" style="background:#2e9e5b !important">Hijau</button>
+        <button type="button" onclick="pakaiTema('coklat')" style="background:#8B5A2B !important">Coklat</button>
+      </div>
+    </div>
+    <div id="boxTopMedia">
+      <div class="upload-box">
+        <input type="file" id="fileTopBg" accept="image/*,video/*,.gif" onchange="uploadTopBg(event)">
+        <button type="button" class="btn-upload" onclick="document.getElementById('fileTopBg').click()">📸🎥✨ Pilih Foto / Video / GIF Background Atas</button>
+        <p style="font-size:12px;color:#888;margin:8px 0 0">GIF langsung jalan. Foto 1920 x 400 px. Video maks 2MB, muter otomatis tanpa suara.</p>
+        <p id="infoTopBg" style="font-size:12px;color:#25D366;font-weight:600;margin:4px 0 0"></p>
+        <img id="previewTopBg">
+        <video id="previewTopBgVideo" controls playsinline muted></video>
+      </div>
+      <label>Atau Link Foto / Video / GIF Background Atas</label>
+      <input id="setTopBgLink" placeholder="https://... .jpg / .gif / .mp4">
+      <label>Terang / Gelap Foto Atas (biar pink tetap kelihatan)</label>
+      <input type="range" id="topOpasitas" min="0" max="80" value="25" oninput="document.getElementById('labelTopOpasitas').innerText=this.value+'% pink'">
+      <span id="labelTopOpasitas" style="font-size:12px">25% pink</span>
+      <button type="button" onclick="hapusTopBg()" style="background:#aaa !important;margin-top:8px">🗑️ Hapus Foto/Video/GIF Atas - Balik ke Warna Pink</button>
+    </div>
+
+    <!-- ===== BACKGROUND BAWAH ===== -->
+    <h3 style="font-size:18px;margin-top:18px">🖼️ Background Bawah (Putih) - Custom</h3>
+    <p style="font-size:12px;color:#888;margin:0">Ukuran pas: 1600 x 900 px. Singkron HP & Laptop.</p>
+    <label style="margin-top:10px">Pilih Mode Background Bawah</label>
+    <div class="pilihan-bg">
+      <button type="button" id="btnBgWarna" onclick="pilihBg('warna')">🎨 Warna Saja</button>
+      <button type="button" id="btnBgFoto" onclick="pilihBg('foto')">📸 Foto / GIF</button>
+      <button type="button" id="btnBgVideo" onclick="pilihBg('video')">🎥 Video</button>
+    </div>
+    <div id="boxBgWarna">
+      <label>Warna Background Bawah</label>
+      <div class="warna-row"><input type="color" id="warnaBg" value="#ffffff"><span id="labelBg">#ffffff</span><button type="button" onclick="resetWarna()">Reset Pink</button></div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <button type="button" onclick="pakaiWarnaBg('#ffffff')" style="background:white !important;color:#333 !important;border:1px solid #ddd">⬜ Putih</button>
+        <button type="button" onclick="pakaiWarnaBg('#fff0f5')" style="background:#fff0f5 !important;color:#333 !important">🩷 Pink Muda</button>
+        <button type="button" onclick="pakaiWarnaBg('#ffe0ec')" style="background:#ffe0ec !important;color:#333 !important">💗 Pink Lembut</button>
+        <button type="button" onclick="pakaiWarnaBg('#ffc2d9')" style="background:#ffc2d9 !important;color:#333 !important">💖 Pink Ceria</button>
+        <button type="button" onclick="pakaiWarnaBg('#ff9ec4')" style="background:#ff9ec4 !important;color:white !important">🌸 Pink Pekat</button>
+        <button type="button" onclick="pakaiWarnaBg('#ff6b9d')" style="background:#ff6b9d !important;color:white !important">🔥 Pink Kedai</button>
+      </div>
+    </div>
+    <div id="boxBgMedia">
+      <div class="upload-box">
+        <input type="file" id="fileBg" accept="image/*,video/*,.gif" onchange="uploadBg(event)">
+        <button type="button" class="btn-upload" onclick="document.getElementById('fileBg').click()">📸🎥✨ Pilih Foto / Video / GIF Background Bawah</button>
+        <p style="font-size:12px;color:#888;margin:8px 0 0">GIF langsung jalan. Video maks 2MB.</p>
+        <p id="infoBg" style="font-size:12px;color:#25D366;font-weight:600;margin:4px 0 0"></p>
+        <img id="previewBg">
+        <video id="previewBgVideo" controls playsinline muted></video>
+      </div>
+      <label>Atau Link Foto / Video / GIF Background</label>
+      <input id="setBgLink" placeholder="https://...">
+      <label>Terang / Gelap Background (biar tulisan tetap kebaca)</label>
+      <input type="range" id="bgOpasitas" min="0" max="90" value="75" oninput="document.getElementById('labelOpasitas').innerText=this.value+'% putih'">
+      <span id="labelOpasitas" style="font-size:12px">75% putih</span>
+      <button type="button" onclick="hapusBgBawah()" style="background:#aaa !important;margin-top:8px">🗑️ Hapus Foto/Video/GIF - Balik ke Warna Saja</button>
+    </div>
+
+    <h3 style="font-size:18px;margin-top:15px">🎨 Warna Tombol / Harga</h3>
+    <label>Warna Tombol / Harga</label>
+    <div class="warna-row"><input type="color" id="warnaUtama" value="#ff2e7e"><span id="labelUtama">#ff2e7e</span></div>
+
+    <p id="setMsg" style="color:red;font-size:13px;min-height:18px"></p>
+    <button onclick="simpanPengaturan()" style="background:#ff2e7e">Simpan Pengaturan</button>
+    <button onclick="tutupPengaturan()" style="background:#aaa">Batal</button>
+  </div>
+</div>
+
+<div id="tambahProdukPopup">
+  <div class="popup-box" style="text-align:left">
+    <h3 style="text-align:center">➕ Tambah Produk Baru</h3>
+    <label>Nama Produk</label><input id="baruNama" placeholder="Contoh: Risol Keju">
+    <label>Harga (Rp)</label><input id="baruHarga" type="number" placeholder="5000">
+    <label>Stok Awal</label><input id="baruStok" type="number" placeholder="20">
+    <label>Foto / Video Produk</label>
+    <div class="upload-box">
+      <input type="file" id="fileBaru" accept="image/*,video/*,.gif" onchange="uploadBaru(event)">
+      <button type="button" class="btn-upload" onclick="document.getElementById('fileBaru').click()">📸🎥 Pilih Foto / Video dari HP</button>
+      <p style="font-size:12px;color:#888;margin:8px 0 0">Bisa foto JPG/PNG/GIF atau video MP4. Maksimal 2MB.</p>
+      <p id="infoBaru" style="font-size:12px;color:#25D366;font-weight:600;margin:4px 0 0"></p>
+      <img id="previewBaru"><video id="previewBaruVideo" controls playsinline></video>
+    </div>
+    <label>Atau Link Foto / Video (opsional)</label><input id="baruGambar" placeholder="https://...">
+    <p id="baruMsg" style="color:red;font-size:13px;min-height:18px"></p>
+    <button onclick="simpanProdukBaru()" style="background:#ff2e7e">Simpan Produk</button>
+    <button onclick="tutupTambahProduk()" style="background:#aaa">Batal</button>
+  </div>
+</div>
+
+<div id="editProdukPopup">
+  <div class="popup-box" style="text-align:left">
+    <h3 style="text-align:center">✏️ Edit Produk</h3>
+    <label>Nama Produk</label><input id="editNama">
+    <label>Harga (Rp)</label><input id="editHarga" type="number">
+    <label>Stok</label><input id="editStok" type="number">
+    <label>Foto / Video Produk</label>
+    <div class="upload-box">
+      <input type="file" id="fileEdit" accept="image/*,video/*,.gif" onchange="uploadEdit(event)">
+      <button type="button" class="btn-upload" onclick="document.getElementById('fileEdit').click()">📸🎥 Ganti Foto / Video</button>
+      <p id="infoEdit" style="font-size:12px;color:#25D366;font-weight:600;margin:4px 0 0"></p>
+      <img id="previewEditFoto"><video id="previewEditVideo" controls playsinline></video>
+    </div>
+    <label>Atau Link Foto / Video</label><input id="editGambar" placeholder="https://...">
+    <p id="editMsg" style="color:red;font-size:13px;min-height:18px"></p>
+    <button onclick="simpanEditProduk()" style="background:#7b61ff">Simpan Perubahan</button>
+    <button onclick="tutupEditProduk()" style="background:#aaa">Batal</button>
+  </div>
+</div>
+
+<div id="pesananPopup"><div class="popup-box" style="text-align:left"><h3 style="text-align:center">📦 Pesanan Masuk</h3><div id="pesananList"></div><button onclick="tutupPesananPopup()" style="background:#aaa">Tutup</button></div></div>
+<div id="riwayatPopup" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:1001"><div class="popup-box" style="text-align:left"><h3 style="text-align:center">✅ Riwayat Terkirim</h3><div id="riwayatList"></div><button onclick="tutupRiwayatPopup()" style="background:#aaa">Tutup</button></div></div>
+<div id="cartPopup"><div class="popup-box" style="text-align:left"><h3 style="text-align:center">🛒 Keranjang Kamu</h3><div id="cartList"></div><div id="cartTotal" style="text-align:right;font-weight:700;font-size:18px;margin:12px 0"></div><input id="inputNama" placeholder="Nama Kamu..."><input id="inputAlamat" placeholder="Alamat Lengkap..."><button onclick="checkoutWA()" style="background:#25D366">Pesan via WhatsApp</button><button onclick="tutupCart()" style="background:#aaa">Tutup</button></div></div>
+<div id="popup"><div class="popup-box"><h3 id="popupTitle">Masukkan PIN Admin</h3><input type="password" id="popupInput" inputmode="numeric" placeholder="Masukkan angka..."><p id="popupMsg"></p><button id="popupOk" style="background:#ff6b9d">Simpan</button><button onclick="tutupPopup()" style="background:#aaa">Batal</button></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+let nomorWA = "6281234567890";
+let PIN_ADMIN = "1234";
+let PASSWORD_OWNER = "pikiganteng123";
+let isOwner = false;
+let isAdmin = false;
+const firebaseConfig = {
+  apiKey: "AIzaSyBMvS-bMYKNS0GhX23WqTrwFVWNqNfvDfU",
+  authDomain: "webr-e1382.firebaseapp.com",
+  databaseURL: "https://webr-e1382-default-rtdb.firebaseio.com",
+  projectId: "webr-e1382",
+  storageBucket: "webr-e1382.firebasestorage.app",
+  messagingSenderId: "760079956972",
+  appId: "1:760079956972:web:69f8daa43645ca7f071ec9",
+  measurementId: "G-RWV44DQQ3H"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const produkRef = ref(db, 'produk');
+const pesananRef = ref(db, 'pesanan');
+const terkirimRef = ref(db, 'terkirim');
+const pengaturanRef = ref(db, 'pengaturan');
+let produk = [];
+let pengaturanAwal = { wa:"6281234567890", pin:"1234", ownerPass:"pikiganteng123", warnaBg:"#ffffff", warnaHeader1:"#ff6b9d", warnaHeader2:"#ff2e7e", warnaUtama:"#ff2e7e", warnaUtama2:"#ff6b9d", bgJenis:"warna", bgMedia:"", bgOpasitas:75, topBgJenis:"warna", topBgMedia:"", topOpasitas:25 };
+let cart = [];
+let popupMode = "";
+let popupIndex = -1;
+let editIndex = -1;
+let daftarPesanan = {};
+let daftarTerkirim = {};
+let mediaBaru = ""; let mediaBaruTipe = "";
+let mediaEdit = ""; let mediaEditTipe = "";
+let mediaBg = ""; let mediaBgTipe = "";
+let mediaTopBg = ""; let mediaTopBgTipe = "";
+let bgJenisTerpilih = "warna";
+let topBgJenisTerpilih = "warna";
+
+function terapkanWarna(w){
+  const r = document.documentElement.style;
+  const warnaBaru = w.warnaBg || "#ffffff";
+  r.setProperty('--bg', warnaBaru);
+  r.setProperty('--header1', w.warnaHeader1 || "#ff6b9d");
+  r.setProperty('--header2', w.warnaHeader2 || "#ff2e7e");
+  r.setProperty('--utama', w.warnaUtama || "#ff2e7e");
+  r.setProperty('--utama2', w.warnaUtama2 || w.warnaHeader1 || "#ff6b9d");
+  const bgEl = document.getElementById("bgMedia");
+  if(!bgEl || !bgEl.classList.contains("show")){ document.body.style.background = warnaBaru; }
+}
+function terapkanBackground(w){
+  const bgEl = document.getElementById("bgMedia");
+  const overlay = document.getElementById("bgOverlay");
+  const jenis = w.bgJenis || "warna";
+  if(jenis === "warna" || !w.bgMedia){ bgEl.classList.remove("show"); overlay.classList.remove("show"); bgEl.innerHTML = ""; document.body.style.background = w.warnaBg || "#ffffff"; return; }
+  const opasitas = w.bgOpasitas ?? 75;
+  overlay.style.background = `rgba(255,255,255,${opasitas/100})`;
+  overlay.classList.add("show"); bgEl.classList.add("show");
+  if(jenis === "video" || (w.bgMedia && w.bgMedia.startsWith("data:video"))){ bgEl.innerHTML = `<video src="${w.bgMedia}" autoplay muted loop playsinline></video>`; }
+  else { bgEl.innerHTML = `<img src="${w.bgMedia}">`; }
+}
+// === BACKGROUND ATAS BARU ===
+function terapkanTopBackground(w){
+  const topEl = document.getElementById("bgTop");
+  const topOverlay = document.getElementById("bgTopOverlay");
+  const jenis = w.topBgJenis || "warna";
+  if(jenis === "warna" || !w.topBgMedia){ topEl.classList.remove("show"); topOverlay.classList.remove("show"); topEl.innerHTML = ""; return; }
+  const op = w.topOpasitas ?? 25;
+  topOverlay.style.background = `rgba(255,46,126,${op/100})`;
+  topOverlay.classList.add("show"); topEl.classList.add("show");
+  if(jenis === "video" || (w.topBgMedia && w.topBgMedia.startsWith("data:video"))){ topEl.innerHTML = `<video src="${w.topBgMedia}" autoplay muted loop playsinline></video>`; }
+  else { topEl.innerHTML = `<img src="${w.topBgMedia}">`; }
+}
+function pilihTopBg(jenis){
+  topBgJenisTerpilih = jenis;
+  document.getElementById("btnTopWarna").classList.toggle("aktif", jenis==="warna");
+  document.getElementById("btnTopFoto").classList.toggle("aktif", jenis==="foto");
+  document.getElementById("btnTopVideo").classList.toggle("aktif", jenis==="video");
+  document.getElementById("boxTopWarna").style.display = "block";
+  document.getElementById("boxTopMedia").style.display = "block";
+  if(jenis==="warna"){ document.getElementById("bgTop").classList.remove("show"); document.getElementById("bgTopOverlay").classList.remove("show"); }
+}
+function hapusTopBg(){
+  mediaTopBg = ""; mediaTopBgTipe = "";
+  document.getElementById("setTopBgLink").value = "";
+  document.getElementById("infoTopBg").innerText = "";
+  document.getElementById("previewTopBg").src = "";
+  document.getElementById("previewTopBgVideo").src = "";
+  document.getElementById("bgTop").classList.remove("show");
+  document.getElementById("bgTopOverlay").classList.remove("show");
+  document.getElementById("bgTop").innerHTML = "";
+  topBgJenisTerpilih = "warna"; pilihTopBg('warna');
+  alert("Background atas sudah balik ke warna pink!");
+}
+function pilihBg(jenis){
+  bgJenisTerpilih = jenis;
+  document.getElementById("btnBgWarna").classList.toggle("aktif", jenis==="warna");
+  document.getElementById("btnBgFoto").classList.toggle("aktif", jenis==="foto");
+  document.getElementById("btnBgVideo").classList.toggle("aktif", jenis==="video");
+  document.getElementById("boxBgWarna").style.display = "block";
+  document.getElementById("boxBgMedia").style.display = "block";
+  if(jenis==="warna"){ document.getElementById("bgMedia").classList.remove("show"); document.getElementById("bgOverlay").classList.remove("show"); }
+}
+function hapusBgBawah(){
+  mediaBg = ""; mediaBgTipe = "";
+  document.getElementById("setBgLink").value = "";
+  document.getElementById("infoBg").innerText = "";
+  document.getElementById("previewBg").src = "";
+  document.getElementById("previewBgVideo").src = "";
+  document.getElementById("bgMedia").classList.remove("show");
+  document.getElementById("bgOverlay").classList.remove("show");
+  document.getElementById("bgMedia").innerHTML = "";
+  bgJenisTerpilih = "warna"; pilihBg('warna');
+  alert("Background bawah sudah balik ke warna saja!");
+}
+function pakaiWarnaBg(hex){
+  document.getElementById("warnaBg").value = hex; updateLabelWarna();
+  document.body.style.background = hex;
+  document.getElementById("bgMedia").classList.remove("show");
+  document.getElementById("bgOverlay").classList.remove("show");
+  document.getElementById("bgMedia").innerHTML = "";
+  bgJenisTerpilih = "warna"; pilihBg('warna');
+  terapkanWarna({ warnaBg: hex, warnaHeader1: document.getElementById("warnaHeader1").value, warnaHeader2: document.getElementById("warnaHeader2").value, warnaUtama: document.getElementById("warnaUtama").value, warnaUtama2: document.getElementById("warnaHeader1").value });
+}
+function pakaiTema(nama){
+  const tema = {
+    pink:{warnaBg:"#ffffff",warnaHeader1:"#ff6b9d",warnaHeader2:"#ff2e7e",warnaUtama:"#ff2e7e",warnaUtama2:"#ff6b9d"},
+    ungu:{warnaBg:"#ffffff",warnaHeader1:"#a78bfa",warnaHeader2:"#7b61ff",warnaUtama:"#7b61ff",warnaUtama2:"#a78bfa"},
+    biru:{warnaBg:"#ffffff",warnaHeader1:"#64b5f6",warnaHeader2:"#2196F3",warnaUtama:"#2196F3",warnaUtama2:"#64b5f6"},
+    hijau:{warnaBg:"#ffffff",warnaHeader1:"#66bb6a",warnaHeader2:"#2e9e5b",warnaUtama:"#2e9e5b",warnaUtama2:"#66bb6a"},
+    coklat:{warnaBg:"#ffffff",warnaHeader1:"#c08a4a",warnaHeader2:"#8B5A2B",warnaUtama:"#8B5A2B",warnaUtama2:"#c08a4a"},
+  }[nama];
+  if(!tema) return;
+  document.getElementById("warnaBg").value = tema.warnaBg;
+  document.getElementById("warnaHeader1").value = tema.warnaHeader1;
+  document.getElementById("warnaHeader2").value = tema.warnaHeader2;
+  document.getElementById("warnaUtama").value = tema.warnaUtama;
+  updateLabelWarna(); terapkanWarna(tema);
+}
+function updateLabelWarna(){
+  document.getElementById("labelBg").innerText = document.getElementById("warnaBg").value;
+  document.getElementById("labelH1").innerText = document.getElementById("warnaHeader1").value;
+  document.getElementById("labelH2").innerText = document.getElementById("warnaHeader2").value;
+  document.getElementById("labelUtama").innerText = document.getElementById("warnaUtama").value;
+}
+function resetWarna(){ pakaiTema('pink'); }
+["warnaBg","warnaHeader1","warnaHeader2","warnaUtama"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", ()=>{
+    updateLabelWarna();
+    terapkanWarna({ warnaBg: document.getElementById("warnaBg").value, warnaHeader1: document.getElementById("warnaHeader1").value, warnaHeader2: document.getElementById("warnaHeader2").value, warnaUtama: document.getElementById("warnaUtama").value, warnaUtama2: document.getElementById("warnaHeader1").value });
+  });
+});
+document.getElementById("bgOpasitas").addEventListener("input", (e)=>{ document.getElementById("bgOverlay").style.background = `rgba(255,255,255,${e.target.value/100})`; });
+document.getElementById("topOpasitas").addEventListener("input", (e)=>{ document.getElementById("bgTopOverlay").style.background = `rgba(255,46,126,${e.target.value/100})`; });
+onValue(pengaturanRef, (snapshot) => {
+  const data = snapshot.val();
+  if(data){
+    nomorWA = data.wa || nomorWA; PIN_ADMIN = data.pin || PIN_ADMIN; PASSWORD_OWNER = data.ownerPass || PASSWORD_OWNER;
+    document.title = "Kedai Mei Mei - Risol"; terapkanWarna(data); terapkanBackground(data); terapkanTopBackground(data);
+    if(data.topOpasitas !== undefined){ document.getElementById("topOpasitas").value = data.topOpasitas; document.getElementById("labelTopOpasitas").innerText = data.topOpasitas + "% pink"; }
+    if(data.bgOpasitas !== undefined){ document.getElementById("bgOpasitas").value = data.bgOpasitas; document.getElementById("labelOpasitas").innerText = data.bgOpasitas + "% putih"; }
+  } else { set(pengaturanRef, pengaturanAwal); }
+});
+onValue(produkRef, (snapshot) => {
+  const data = snapshot.val();
+  if(data === null || data === undefined){ produk = []; set(produkRef, []); }
+  else if(Array.isArray(data)){ produk = data; } else { produk = []; }
+  document.getElementById("status").innerText = ""; tampil(); updateCartUI();
+}, (error) => { document.getElementById("status").innerText = "⚠️ Gagal: " + error.message; document.getElementById("status").style.color = "red"; tampil(); });
+onValue(pesananRef, (snapshot) => { daftarPesanan = snapshot.val() || {}; updateBadge(); });
+onValue(terkirimRef, (snapshot) => { daftarTerkirim = snapshot.val() || {}; updateBadge(); });
+function updateBadge(){
+  const jml = Object.keys(daftarPesanan).length; const jmlT = Object.keys(daftarTerkirim).length;
+  const badge = document.getElementById("badgePesanan"); badge.innerText = jml; badge.style.display = jml > 0 ? "block" : "none";
+  document.getElementById("menuJmlPesanan").innerText = jml > 0 ? `(${jml})` : "";
+  document.getElementById("menuJmlTerkirim").innerText = jmlT > 0 ? `(${jmlT})` : "";
+}
+async function simpanOnline(){ await set(produkRef, produk); }
+function isVideo(media){ if(!media) return false; return media.startsWith("data:video") || media.toLowerCase().includes(".mp4") || media.toLowerCase().includes(".mov") || media.toLowerCase().includes(".webm"); }
+function isGif(media){ if(!media) return false; return media.toLowerCase().includes(".gif") || media.startsWith("data:image/gif"); }
+function mediaHTML(p){
+  const src = p.video || p.gambar || "";
+  if(!src) return `<img src="https://via.placeholder.com/240x180?text=${encodeURIComponent(p.nama)}">`;
+  if(isVideo(src) || p.tipe === "video"){ return `<video src="${src}" controls playsinline muted preload="metadata"></video><span class="badge-video">▶ Video</span>`; }
+  return `<img src="${src}" onerror="this.src='https://via.placeholder.com/240x180?text=${encodeURIComponent(p.nama)}'">`;
+}
+function tampil(){
+  const el = document.getElementById("daftar");
+  if(produk.length === 0){ el.innerHTML = `<div class="empty-state"><h3>Belum Ada Produk 🍽️</h3><p>Produk sedang disiapkan, cek lagi nanti ya!</p></div>`; return; }
+  el.innerHTML = produk.map((p,i)=>{ return `<div class="card">${mediaHTML(p)}<h3>${p.nama}</h3><p class="harga">Rp${p.harga.toLocaleString("id-ID")}</p><p class="${p.stok>0?'stok':'habis'}">${p.stok>0?'Stok: '+p.stok:'Stok Habis'}</p><button class="btn-keranjang" ${p.stok===0?'disabled':''} onclick="tambahCart(${i})">${p.stok>0?'🛒 + Tambah Keranjang':'Habis'}</button><div class="btn-admin"><button class="btn-kurang" onclick="bukaPopup('kurang',${i})">- Kurangi</button><button class="btn-tambah" onclick="bukaPopup('tambah',${i})">+ Tambah</button></div><button class="btn-harga" onclick="bukaPopup('harga',${i})">✏️ Ubah Harga Cepat</button><button class="btn-edit-produk" onclick="bukaEditProduk(${i})">✏️ Edit Produk Lengkap</button><button class="btn-hapus-produk" onclick="hapusProduk(${i})">🗑️ Hapus Produk Ini</button></div>`; }).join("");
+}
+function bacaFile(file, callback){
+  if(!file) return;
+  // GIF jangan dikompres, biar animasinya jalan
+  if(file.type === "image/gif"){
+    const reader = new FileReader(); reader.onload = (e) => callback(e.target.result, "gif"); reader.readAsDataURL(file); return;
+  }
+  if(file.type.startsWith("video/")){
+    if(file.size > 2*1024*1024){ alert("Video terlalu besar! Maksimal 2MB."); return; }
+    const reader = new FileReader(); reader.onload = (e) => callback(e.target.result, "video"); reader.readAsDataURL(file);
+  } else if(file.type.startsWith("image/")){
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas"); const maxW = 800; const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL("image/jpeg", 0.7), "image");
+      }; img.src = e.target.result;
+    }; reader.readAsDataURL(file);
+  } else { alert("Pilih file foto / GIF / video ya!"); }
+}
+function uploadBaru(e){
+  const file = e.target.files[0];
+  bacaFile(file, (data, tipe) => {
+    mediaBaru = data; mediaBaruTipe = tipe;
+    document.getElementById("infoBaru").innerText = tipe === "video" ? "✅ Video terpilih!" : tipe === "gif" ? "✅ GIF terpilih!" : "✅ Foto terpilih!";
+    document.getElementById("baruGambar").value = "";
+    if(tipe === "video"){ document.getElementById("previewBaru").style.display = "none"; const v = document.getElementById("previewBaruVideo"); v.src = data; v.style.display = "block"; }
+    else { document.getElementById("previewBaruVideo").style.display = "none"; const img = document.getElementById("previewBaru"); img.src = data; img.style.display = "block"; }
+  });
+}
+function uploadEdit(e){
+  const file = e.target.files[0];
+  bacaFile(file, (data, tipe) => {
+    mediaEdit = data; mediaEditTipe = tipe;
+    document.getElementById("infoEdit").innerText = tipe === "video" ? "✅ Video baru terpilih!" : tipe === "gif" ? "✅ GIF baru terpilih!" : "✅ Foto baru terpilih!";
+    document.getElementById("editGambar").value = "";
+    if(tipe === "video"){ document.getElementById("previewEditFoto").style.display = "none"; const v = document.getElementById("previewEditVideo"); v.src = data; v.style.display = "block"; }
+    else { document.getElementById("previewEditVideo").style.display = "none"; const img = document.getElementById("previewEditFoto"); img.src = data; img.style.display = "block"; }
+  });
+}
+function uploadBg(e){
+  const file = e.target.files[0];
+  bacaFile(file, (data, tipe) => {
+    mediaBg = data; mediaBgTipe = tipe; bgJenisTerpilih = tipe === "video" ? "video" : "foto"; pilihBg(bgJenisTerpilih);
+    document.getElementById("infoBg").innerText = tipe === "video" ? "✅ Video background terpilih!" : tipe === "gif" ? "✅ GIF background terpilih! Akan jalan otomatis." : "✅ Foto background terpilih!";
+    document.getElementById("setBgLink").value = "";
+    if(tipe === "video"){ document.getElementById("previewBg").style.display = "none"; const v = document.getElementById("previewBgVideo"); v.src = data; v.style.display = "block"; }
+    else { document.getElementById("previewBgVideo").style.display = "none"; const img = document.getElementById("previewBg"); img.src = data; img.style.display = "block"; }
+    const bgEl = document.getElementById("bgMedia"); const overlay = document.getElementById("bgOverlay"); const opasitas = document.getElementById("bgOpasitas").value;
+    overlay.style.background = `rgba(255,255,255,${opasitas/100})`; overlay.classList.add("show"); bgEl.classList.add("show");
+    if(tipe === "video") bgEl.innerHTML = `<video src="${data}" autoplay muted loop playsinline></video>`; else bgEl.innerHTML = `<img src="${data}">`;
+  });
+}
+function uploadTopBg(e){
+  const file = e.target.files[0];
+  bacaFile(file, (data, tipe) => {
+    mediaTopBg = data; mediaTopBgTipe = tipe; topBgJenisTerpilih = tipe === "video" ? "video" : "foto"; pilihTopBg(topBgJenisTerpilih);
+    document.getElementById("infoTopBg").innerText = tipe === "video" ? "✅ Video atas terpilih!" : tipe === "gif" ? "✅ GIF atas terpilih! Akan jalan otomatis." : "✅ Foto atas terpilih!";
+    document.getElementById("setTopBgLink").value = "";
+    if(tipe === "video"){ document.getElementById("previewTopBg").style.display = "none"; const v = document.getElementById("previewTopBgVideo"); v.src = data; v.style.display = "block"; }
+    else { document.getElementById("previewTopBgVideo").style.display = "none"; const img = document.getElementById("previewTopBg"); img.src = data; img.style.display = "block"; }
+    const topEl = document.getElementById("bgTop"); const topOverlay = document.getElementById("bgTopOverlay"); const op = document.getElementById("topOpasitas").value;
+    topOverlay.style.background = `rgba(255,46,126,${op/100})`; topOverlay.classList.add("show"); topEl.classList.add("show");
+    if(tipe === "video") topEl.innerHTML = `<video src="${data}" autoplay muted loop playsinline></video>`; else topEl.innerHTML = `<img src="${data}">`;
+  });
+}
+function mintaAksesOwner(){ tutupMenuAdmin(); if(isOwner){ bukaPengaturan(); return; } document.getElementById("ownerInput").value = ""; document.getElementById("ownerMsg").innerText = ""; document.getElementById("ownerPopup").classList.add("show"); setTimeout(()=>document.getElementById("ownerInput").focus(),100); }
+function tutupOwnerPopup(){ document.getElementById("ownerPopup").classList.remove("show"); }
+function cekPasswordOwner(){ const val = document.getElementById("ownerInput").value; if(val === PASSWORD_OWNER){ isOwner = true; tutupOwnerPopup(); bukaPengaturan(); } else { document.getElementById("ownerMsg").innerText = "Password Owner salah!"; } }
+function bukaPengaturan(){
+  if(!isOwner){ mintaAksesOwner(); return; } tutupMenuAdmin();
+  document.getElementById("setWA").value = nomorWA; document.getElementById("setPIN").value = PIN_ADMIN; document.getElementById("setOwnerPass").value = PASSWORD_OWNER;
+  mediaBg = ""; mediaBgTipe = ""; mediaTopBg = ""; mediaTopBgTipe = "";
+  document.getElementById("infoBg").innerText = ""; document.getElementById("infoTopBg").innerText = "";
+  document.getElementById("setBgLink").value = ""; document.getElementById("setTopBgLink").value = "";
+  const bgJenisSekarang = document.getElementById("bgMedia").classList.contains("show") ? (document.getElementById("bgMedia").innerHTML.includes("<video") ? "video" : "foto") : "warna";
+  bgJenisTerpilih = bgJenisSekarang; pilihBg(bgJenisSekarang);
+  const topJenisSekarang = document.getElementById("bgTop").classList.contains("show") ? (document.getElementById("bgTop").innerHTML.includes("<video") ? "video" : "foto") : "warna";
+  topBgJenisTerpilih = topJenisSekarang; pilihTopBg(topJenisSekarang);
+  const cs = getComputedStyle(document.documentElement);
+  document.getElementById("warnaBg").value = rgbToHex(cs.getPropertyValue('--bg').trim()) || "#ffffff";
+  document.getElementById("warnaHeader1").value = rgbToHex(cs.getPropertyValue('--header1').trim()) || "#ff6b9d";
+  document.getElementById("warnaHeader2").value = rgbToHex(cs.getPropertyValue('--header2').trim()) || "#ff2e7e";
+  document.getElementById("warnaUtama").value = rgbToHex(cs.getPropertyValue('--utama').trim()) || "#ff2e7e";
+  updateLabelWarna(); document.getElementById("setMsg").innerText = ""; document.getElementById("pengaturanPopup").classList.add("show");
+}
+function rgbToHex(c){ if(!c) return null; if(c.startsWith("#")) return c; const m = c.match(/\d+/g); if(!m || m.length < 3) return null; return "#" + m.slice(0,3).map(x=>parseInt(x).toString(16).padStart(2,"0")).join(""); }
+function tutupPengaturan(){ document.getElementById("pengaturanPopup").classList.remove("show"); }
+async function simpanPengaturan(){
+  if(!isOwner){ alert("Hanya Owner yang bisa menyimpan Pengaturan Toko!"); return; }
+  const wa = document.getElementById("setWA").value.trim(); const pin = document.getElementById("setPIN").value.trim(); const ownerPassBaru = document.getElementById("setOwnerPass").value.trim();
+  const bgLink = document.getElementById("setBgLink").value.trim(); const bgOpasitas = parseInt(document.getElementById("bgOpasitas").value);
+  const topBgLink = document.getElementById("setTopBgLink").value.trim(); const topOpasitas = parseInt(document.getElementById("topOpasitas").value);
+  if(!wa){ document.getElementById("setMsg").innerText = "Nomor WA harus diisi!"; return; }
+  if(!pin){ document.getElementById("setMsg").innerText = "PIN harus diisi!"; return; }
+  if(!ownerPassBaru){ document.getElementById("setMsg").innerText = "Password Owner harus diisi!"; return; }
+  let bgMediaFinal = ""; let bgJenisFinal = bgJenisTerpilih;
+  if(bgJenisFinal === "warna"){ bgMediaFinal = ""; }
+  else {
+    if(mediaBg) bgMediaFinal = mediaBg; else if(bgLink) bgMediaFinal = bgLink;
+    else { const bgEl = document.getElementById("bgMedia"); const img = bgEl.querySelector("img"); const vid = bgEl.querySelector("video"); if(img) bgMediaFinal = img.src; else if(vid) bgMediaFinal = vid.src; else { bgMediaFinal = ""; bgJenisFinal = "warna"; } }
+    if(bgMediaFinal && bgMediaFinal.startsWith("data:video")) bgJenisFinal = "video"; else if(bgMediaFinal && (bgMediaFinal.startsWith("data:image") || bgMediaFinal.toLowerCase().includes(".gif"))) bgJenisFinal = "foto";
+  }
+  let topMediaFinal = ""; let topJenisFinal = topBgJenisTerpilih;
+  if(topJenisFinal === "warna"){ topMediaFinal = ""; }
+  else {
+    if(mediaTopBg) topMediaFinal = mediaTopBg; else if(topBgLink) topMediaFinal = topBgLink;
+    else { const topEl = document.getElementById("bgTop"); const img = topEl.querySelector("img"); const vid = topEl.querySelector("video"); if(img) topMediaFinal = img.src; else if(vid) topMediaFinal = vid.src; else { topMediaFinal = ""; topJenisFinal = "warna"; } }
+    if(topMediaFinal && topMediaFinal.startsWith("data:video")) topJenisFinal = "video"; else if(topMediaFinal && (topMediaFinal.startsWith("data:image") || topMediaFinal.toLowerCase().includes(".gif"))) topJenisFinal = "foto";
+  }
+  await set(pengaturanRef, { wa: wa, pin: pin, ownerPass: ownerPassBaru, warnaBg: document.getElementById("warnaBg").value, warnaHeader1: document.getElementById("warnaHeader1").value, warnaHeader2: document.getElementById("warnaHeader2").value, warnaUtama: document.getElementById("warnaUtama").value, warnaUtama2: document.getElementById("warnaHeader1").value, bgJenis: bgJenisFinal, bgMedia: bgMediaFinal, bgOpasitas: bgOpasitas, topBgJenis: topJenisFinal, topBgMedia: topMediaFinal, topOpasitas: topOpasitas });
+  PASSWORD_OWNER = ownerPassBaru; PIN_ADMIN = pin; tutupPengaturan(); alert("Pengaturan & background atas + bawah berhasil disimpan! (Owner Only)");
+}
+function bukaTambahProduk(){ tutupMenuAdmin(); document.getElementById("baruNama").value = ""; document.getElementById("baruHarga").value = ""; document.getElementById("baruStok").value = ""; document.getElementById("baruGambar").value = ""; document.getElementById("fileBaru").value = ""; document.getElementById("infoBaru").innerText = ""; document.getElementById("previewBaru").style.display = "none"; document.getElementById("previewBaruVideo").style.display = "none"; document.getElementById("baruMsg").innerText = ""; mediaBaru = ""; mediaBaruTipe = ""; document.getElementById("tambahProdukPopup").classList.add("show"); }
+function tutupTambahProduk(){ document.getElementById("tambahProdukPopup").classList.remove("show"); }
+async function simpanProdukBaru(){
+  const nama = document.getElementById("baruNama").value.trim(); const harga = parseInt(document.getElementById("baruHarga").value); const stok = parseInt(document.getElementById("baruStok").value); const linkGambar = document.getElementById("baruGambar").value.trim();
+  if(!nama){ document.getElementById("baruMsg").innerText = "Nama produk harus diisi!"; return; }
+  if(!harga || harga <= 0){ document.getElementById("baruMsg").innerText = "Harga harus diisi dan lebih dari 0!"; return; }
+  if(isNaN(stok) || stok < 0){ document.getElementById("baruMsg").innerText = "Stok harus diisi!"; return; }
+  let mediaFinal = ""; let tipeFinal = "image";
+  if(mediaBaru){ mediaFinal = mediaBaru; tipeFinal = mediaBaruTipe; } else if(linkGambar){ mediaFinal = linkGambar; tipeFinal = isVideo(linkGambar) ? "video" : "image"; } else { mediaFinal = "https://via.placeholder.com/240x180?text=" + encodeURIComponent(nama); }
+  produk.push({ nama: nama, harga: harga, stok: stok, gambar: mediaFinal, video: tipeFinal === "video" ? mediaFinal : "", tipe: tipeFinal });
+  await simpanOnline(); tutupTambahProduk(); alert(nama + " berhasil ditambahkan!");
+}
+function bukaEditProduk(i){
+  editIndex = i; const p = produk[i];
+  document.getElementById("editNama").value = p.nama; document.getElementById("editHarga").value = p.harga; document.getElementById("editStok").value = p.stok;
+  document.getElementById("editGambar").value = ""; document.getElementById("fileEdit").value = ""; document.getElementById("infoEdit").innerText = ""; mediaEdit = ""; mediaEditTipe = "";
+  const src = p.video || p.gambar || "";
+  if(isVideo(src) || p.tipe === "video"){ document.getElementById("previewEditFoto").style.display = "none"; const v = document.getElementById("previewEditVideo"); v.src = src; v.style.display = "block"; }
+  else { document.getElementById("previewEditVideo").style.display = "none"; const img = document.getElementById("previewEditFoto"); img.src = src; img.style.display = "block"; }
+  document.getElementById("editMsg").innerText = ""; document.getElementById("editProdukPopup").classList.add("show");
+}
+function tutupEditProduk(){ document.getElementById("editProdukPopup").classList.remove("show"); }
+async function simpanEditProduk(){
+  const nama = document.getElementById("editNama").value.trim(); const harga = parseInt(document.getElementById("editHarga").value); const stok = parseInt(document.getElementById("editStok").value); const linkGambar = document.getElementById("editGambar").value.trim();
+  if(!nama){ document.getElementById("editMsg").innerText = "Nama produk harus diisi!"; return; }
+  if(!harga || harga <= 0){ document.getElementById("editMsg").innerText = "Harga harus lebih dari 0!"; return; }
+  if(isNaN(stok) || stok < 0){ document.getElementById("editMsg").innerText = "Stok harus diisi!"; return; }
+  let mediaFinal = produk[editIndex].gambar; let tipeFinal = produk[editIndex].tipe || "image";
+  if(mediaEdit){ mediaFinal = mediaEdit; tipeFinal = mediaEditTipe; } else if(linkGambar){ mediaFinal = linkGambar; tipeFinal = isVideo(linkGambar) ? "video" : "image"; }
+  produk[editIndex] = { nama: nama, harga: harga, stok: stok, gambar: mediaFinal, video: tipeFinal === "video" ? mediaFinal : "", tipe: tipeFinal };
+  await simpanOnline(); tutupEditProduk(); alert("Produk berhasil diupdate!");
+}
+async function hapusProduk(i){ const namaHapus = produk[i].nama; if(!confirm("Hapus produk " + namaHapus + "?")) return; produk.splice(i, 1); await simpanOnline(); alert(namaHapus + " berhasil dihapus!"); }
+async function hapusSemuaProduk(){
+  tutupMenuAdmin(); if(produk.length === 0){ alert("Sudah tidak ada produk."); return; }
+  if(!confirm("HAPUS SEMUA " + produk.length + " PRODUK?")) return;
+  const konfirmasi = prompt("Ketik HAPUS untuk menghapus semua produk:"); if(konfirmasi !== "HAPUS"){ alert("Dibatalkan."); return; }
+  produk = []; await set(produkRef, []); alert("Semua produk berhasil dihapus!");
+}
+function bukaMenuAdmin(){ document.getElementById("menuAdminPopup").classList.add("show"); }
+function tutupMenuAdmin(){ document.getElementById("menuAdminPopup").classList.remove("show"); }
+function keluarAdmin(){ tutupMenuAdmin(); document.body.classList.remove("admin"); isAdmin=false; isOwner=false; document.getElementById("menuHeadAdmin").innerText="Menu Admin"; alert("Keluar Mode Admin"); }
+function bukaPesananPopup(){
+  tutupMenuAdmin(); const listEl = document.getElementById("pesananList"); const ids = Object.keys(daftarPesanan);
+  if(ids.length === 0){ listEl.innerHTML = "<p style='text-align:center;color:#888'>Belum ada pesanan.</p>"; }
+  else { listEl.innerHTML = ids.map(id => { const o = daftarPesanan[id]; const listItems = o.items.map(it => `<li>${it.nama} x ${it.qty} = Rp${(it.harga*it.qty).toLocaleString("id-ID")}</li>`).join(""); return `<div class="pesanan-card"><h4>👤 ${o.nama} - Rp${o.total.toLocaleString("id-ID")}</h4><small>📍 ${o.alamat} <br>🕒 ${o.waktu}</small><ul>${listItems}</ul><button class="btn-terkirim" onclick="tandaiTerkirim('${id}')">✅ Terkirim - Kurangi Stok</button><button class="btn-chat" onclick="chatPembeli('${id}')">💬 Chat WA Pembeli</button><button class="btn-batal" onclick="hapusPesanan('${id}')">❌ Batalkan / Hapus</button></div>`; }).join(""); }
+  document.getElementById("pesananPopup").classList.add("show");
+}
+function tutupPesananPopup(){ document.getElementById("pesananPopup").classList.remove("show"); }
+function bukaRiwayatPopup(){
+  tutupMenuAdmin(); const listEl = document.getElementById("riwayatList"); const ids = Object.keys(daftarTerkirim);
+  if(ids.length === 0){ listEl.innerHTML = "<p style='text-align:center;color:#888'>Belum ada yang terkirim.</p>"; }
+  else { listEl.innerHTML = ids.map(id => { const o = daftarTerkirim[id]; const listItems = o.items.map(it => `<li>${it.nama} x ${it.qty}</li>`).join(""); return `<div class="pesanan-card"><h4>👤 ${o.nama} - Rp${o.total.toLocaleString("id-ID")}</h4><small>📍 ${o.alamat} <br>🕒 ${o.waktu} - ✅ Terkirim</small><ul>${listItems}</ul></div>`; }).join(""); }
+  document.getElementById("riwayatPopup").style.display = "flex";
+}
+function tutupRiwayatPopup(){ document.getElementById("riwayatPopup").style.display = "none"; }
+function chatPembeli(id){ const o = daftarPesanan[id]; if(!o) return; const list = o.items.map(it => `- ${it.nama} x ${it.qty}`).join("\n"); const pesan = `Hallo ${o.nama}, pesanan kamu:\n${list}\nTotal: Rp${o.total.toLocaleString("id-ID")}\nAlamat: ${o.alamat}\n\nSudah kami proses ya, terima kasih sudah pesan di Kedai Mei Mei 🙏`; window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`); }
+async function tandaiTerkirim(id){
+  const o = daftarPesanan[id]; if(!o) return;
+  if(!confirm("Tandai pesanan " + o.nama + " sudah terkirim?\nStok akan dikurangi otomatis.")) return;
+  o.items.forEach(it => { const idx = produk.findIndex(p => p.nama === it.nama); if(idx >= 0){ produk[idx].stok -= it.qty; if(produk[idx].stok < 0) produk[idx].stok = 0; } });
+  await simpanOnline(); await push(terkirimRef, {...o, waktuTerkirim: new Date().toLocaleString("id-ID")}); await remove(ref(db, 'pesanan/' + id)); alert("Pesanan terkirim! Stok sudah dikurangi."); bukaPesananPopup();
+}
+async function hapusPesanan(id){ if(!confirm("Hapus pesanan ini? Stok TIDAK akan dikurangi.")) return; await remove(ref(db, 'pesanan/' + id)); bukaPesananPopup(); }
+function tambahCart(i){ const ada = cart.find(c => c.index === i); if(ada){ if(ada.qty >= produk[i].stok){ alert("Stok tidak cukup! Sisa: " + produk[i].stok); return; } ada.qty++; } else { cart.push({index:i, qty:1}); } updateCartUI(); alert(produk[i].nama + " masuk keranjang!"); }
+function updateCartUI(){ document.getElementById("cartCount").innerText = cart.reduce((a,c)=>a+c.qty,0); }
+function bukaCart(){
+  const listEl = document.getElementById("cartList");
+  if(cart.length===0){ listEl.innerHTML = "<p style='text-align:center;color:#888'>Keranjang masih kosong.<br>Pilih dulu risolnya ya!</p>"; document.getElementById("cartTotal").innerText = ""; }
+  else { let total = 0; listEl.innerHTML = cart.map((c,ci)=>{ const p = produk[c.index]; const sub = p.harga * c.qty; total += sub; return `<div class="cart-item"><div><b>${p.nama}</b><br><small>Rp${p.harga.toLocaleString("id-ID")} x ${c.qty} = Rp${sub.toLocaleString("id-ID")}</small></div><div class="cart-qty"><button onclick="ubahCart(${ci},-1)">-</button><b>${c.qty}</b><button onclick="ubahCart(${ci},1)">+</button><button class="hapus" onclick="hapusCart(${ci})">✕</button></div></div>`; }).join(""); document.getElementById("cartTotal").innerText = "Total: Rp" + total.toLocaleString("id-ID"); }
+  document.getElementById("cartPopup").classList.add("show");
+}
+function tutupCart(){ document.getElementById("cartPopup").classList.remove("show"); }
+function ubahCart(ci,delta){ const c = cart[ci]; const p = produk[c.index]; c.qty += delta; if(c.qty <= 0){ cart.splice(ci,1); } if(c.qty > p.stok){ c.qty = p.stok; alert("Maksimal stok: " + p.stok); } updateCartUI(); bukaCart(); }
+function hapusCart(ci){ cart.splice(ci,1); updateCartUI(); bukaCart(); }
+async function checkoutWA(){
+  if(cart.length===0){ alert("Keranjang masih kosong!"); return; }
+  const nama = document.getElementById("inputNama").value.trim() || "-"; const alamat = document.getElementById("inputAlamat").value.trim() || "-";
+  let total = 0; let items = cart.map(c=>{ const p = produk[c.index]; const sub = p.harga * c.qty; total += sub; return { nama:p.nama, harga:p.harga, qty:c.qty }; });
+  let listText = items.map(it => `- ${it.nama} x ${it.qty} = Rp${(it.harga*it.qty).toLocaleString("id-ID")}`).join("\n");
+  try{ await push(pesananRef, { nama: nama, alamat: alamat, items: items, total: total, waktu: new Date().toLocaleString("id-ID"), status: "baru" }); } catch(e){ alert("Gagal simpan pesanan: " + e.message); }
+  const pesan = `Hallo Min Saya Mau Pesan Ini List:\n${listText}\n\nTotal: Rp${total.toLocaleString("id-ID")}\nNama: ${nama}\nAlamat: ${alamat}`;
+  cart = []; updateCartUI(); tutupCart(); window.location.href = `https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`;
+}
+let klikLogo = 0; let timerLogo = null;
+document.getElementById("headerToko").addEventListener("click", () => {
+  klikLogo++; clearTimeout(timerLogo); timerLogo = setTimeout(() => { klikLogo = 0; }, 2000);
+  if (klikLogo >= 5) { klikLogo = 0; if (document.body.classList.contains("admin")) { document.body.classList.remove("admin"); isAdmin=false; isOwner=false; alert("Keluar Mode Admin"); } else { bukaPopup("pin", -1); } }
+});
+function bukaPopup(mode,i){
+  popupMode=mode; popupIndex=i; const p = i>=0 ? produk[i] : null;
+  if(mode==="pin") document.getElementById("popupTitle").innerText="Masukkan PIN Admin / Password Owner";
+  if(mode==="tambah") document.getElementById("popupTitle").innerText="Tambah stok "+p.nama+" berapa?";
+  if(mode==="kurang") document.getElementById("popupTitle").innerText="Kurangi stok "+p.nama+" berapa?";
+  if(mode==="harga") document.getElementById("popupTitle").innerText="Harga baru "+p.nama+" (Rp)";
+  document.getElementById("popupInput").value = mode==="harga" ? p.harga : "";
+  document.getElementById("popupInput").type = mode==="pin" ? "password" : "number";
+  document.getElementById("popupMsg").innerText=""; document.getElementById("popup").classList.add("show");
+  setTimeout(()=>document.getElementById("popupInput").focus(),100);
+}
+function tutupPopup(){ document.getElementById("popup").classList.remove("show"); }
+document.getElementById("popupOk").addEventListener("click", async function(){
+  const val = document.getElementById("popupInput").value;
+  if(popupMode==="pin"){
+    if(val===PASSWORD_OWNER){ isOwner=true; isAdmin=true; document.body.classList.add("admin"); document.getElementById("menuHeadAdmin").innerText="Menu Owner 👑"; tutupPopup(); }
+    else if(val===PIN_ADMIN){ isOwner=false; isAdmin=true; document.body.classList.add("admin"); document.getElementById("menuHeadAdmin").innerText="Menu Admin"; tutupPopup(); }
+    else { document.getElementById("popupMsg").innerText="PIN / Password Salah! Coba lagi."; } return;
+  }
+  if(!val || isNaN(val)){ document.getElementById("popupMsg").innerText="Masukkan angka yang benar!"; return; }
+  const angka = parseInt(val);
+  if(popupMode==="tambah") produk[popupIndex].stok += angka;
+  if(popupMode==="kurang"){ produk[popupIndex].stok -= angka; if(produk[popupIndex].stok<0) produk[popupIndex].stok=0; }
+  if(popupMode==="harga"){ if(angka<=0){ document.getElementById("popupMsg").innerText="Harga harus > 0"; return; } produk[popupIndex].harga=angka; }
+  await simpanOnline(); tampil(); tutupPopup();
+});
+window.tambahCart = tambahCart; window.bukaCart = bukaCart; window.tutupCart = tutupCart; window.ubahCart = ubahCart; window.hapusCart = hapusCart; window.checkoutWA = checkoutWA; window.bukaPopup = bukaPopup; window.tutupPopup = tutupPopup; window.bukaMenuAdmin = bukaMenuAdmin; window.tutupMenuAdmin = tutupMenuAdmin; window.keluarAdmin = keluarAdmin; window.bukaPesananPopup = bukaPesananPopup; window.tutupPesananPopup = tutupPesananPopup; window.bukaRiwayatPopup = bukaRiwayatPopup; window.tutupRiwayatPopup = tutupRiwayatPopup; window.tandaiTerkirim = tandaiTerkirim; window.hapusPesanan = hapusPesanan; window.chatPembeli = chatPembeli; window.bukaTambahProduk = bukaTambahProduk; window.tutupTambahProduk = tutupTambahProduk; window.simpanProdukBaru = simpanProdukBaru; window.bukaEditProduk = bukaEditProduk; window.tutupEditProduk = tutupEditProduk; window.simpanEditProduk = simpanEditProduk; window.hapusProduk = hapusProduk; window.hapusSemuaProduk = hapusSemuaProduk; window.bukaPengaturan = bukaPengaturan; window.tutupPengaturan = tutupPengaturan; window.simpanPengaturan = simpanPengaturan; window.uploadBaru = uploadBaru; window.uploadEdit = uploadEdit; window.uploadBg = uploadBg; window.uploadTopBg = uploadTopBg; window.pakaiTema = pakaiTema; window.resetWarna = resetWarna; window.pilihBg = pilihBg; window.pilihTopBg = pilihTopBg; window.pakaiWarnaBg = pakaiWarnaBg; window.hapusBgBawah = hapusBgBawah; window.hapusTopBg = hapusTopBg; window.mintaAksesOwner = mintaAksesOwner; window.tutupOwnerPopup = tutupOwnerPopup; window.cekPasswordOwner = cekPasswordOwner;
+</script>
+</body>
+</html>
